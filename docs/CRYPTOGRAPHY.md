@@ -40,8 +40,10 @@ Generation uses OpenSSL at 2048, 3072, or 4096 bits. Trust anchors must be RSA p
 
 ## Membership JSON
 
-`CanonicalMembership` is the only membership payload this package accepts. Keys are in this order:
+`CanonicalMembership` is the only membership payload this package accepts. `membership_version` is 2. Keys are in this order:
 
-`authorized_capabilities`, `credential_id`, `instance_id`, `network_id`, `not_after`, `not_before`, `public_key_id`, `service_id`.
+`authorized_capabilities`, `credential_id`, `instance_id`, `issuer_key_id`, `membership_version`, `network_id`, `not_after`, `not_before`, `public_key_id`, `service_id`.
+
+`public_key_id` is the member key id. `issuer_key_id` is the authority. A 0.1.0 payload has neither `membership_version` nor `issuer_key_id` and is rejected.
 
 Encoding uses `JSON_UNESCAPED_SLASHES` and `JSON_UNESCAPED_UNICODE`, with no extra whitespace. Capability order is the order on the credential. Timestamps are `YYYY-MM-DDTHH:MM:SSZ`. A signature over any other JSON shape is not treated as a membership, even when the signature bytes check.

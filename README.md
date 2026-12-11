@@ -1,6 +1,6 @@
 # gemvc/mesh-identity
 
-RS256 trust foundation for GEMVC Mesh. PHP `>= 8.2`, `ext-openssl`, and `gemvc/mesh-contracts` `^0.1`.
+RS256 trust foundation for GEMVC Mesh. PHP `>= 8.2`, `ext-openssl`, and `gemvc/mesh-contracts` `^0.2`.
 
 Recommended initial version: 0.1.0. This tree is local. It has not been tagged or published.
 

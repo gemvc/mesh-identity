@@ -21,16 +21,21 @@ use Gemvc\Mesh\Contracts\Support\UtcTimestamp;
  *
  * Object keys are alphabetical. There is no insignificant whitespace.
  * `authorized_capabilities` keeps the credential's order. Timestamps are whole UTC seconds
- * with a `Z` suffix. {@see decode()} accepts only bytes that {@see encode()} would produce,
- * so a verified payload has one capability list.
+ * with a `Z` suffix. `membership_version` is 2. `public_key_id` is the member key and
+ * `issuer_key_id` is the authority. {@see decode()} accepts only bytes that {@see encode()}
+ * would produce. A 0.1.0 payload, which has no issuer, is rejected and is not rewritten.
  */
 final class CanonicalMembership
 {
+    public const VERSION = 2;
+
     /** @var list<string> */
     private const FIELDS = [
         'authorized_capabilities',
         'credential_id',
         'instance_id',
+        'issuer_key_id',
+        'membership_version',
         'network_id',
         'not_after',
         'not_before',
@@ -48,6 +53,8 @@ final class CanonicalMembership
             'authorized_capabilities' => $capabilities,
             'credential_id' => $credential->credentialId->value,
             'instance_id' => $credential->instanceId->value,
+            'issuer_key_id' => $credential->issuerKeyId->value,
+            'membership_version' => self::VERSION,
             'network_id' => $credential->networkId->value,
             'not_after' => self::stamp($credential->notAfter),
             'not_before' => self::stamp($credential->notBefore),
@@ -63,6 +70,12 @@ final class CanonicalMembership
         $decoded = json_decode($payloadJson, true, 8);
         if (!is_array($decoded) || array_is_list($decoded)) {
             throw new MembershipRejected('Membership payload must be a JSON object.');
+        }
+        if (!array_key_exists('issuer_key_id', $decoded) || !array_key_exists('membership_version', $decoded)) {
+            throw new MembershipRejected('Membership payload has no issuer identity. The 0.1.0 membership format is rejected.');
+        }
+        if ($decoded['membership_version'] !== self::VERSION) {
+            throw new MembershipRejected('Unsupported membership_version.');
         }
         $names = array_keys($decoded);
         $sorted = $names;
@@ -109,6 +122,7 @@ final class CanonicalMembership
             new ServiceId(self::stringField($decoded, 'service_id')),
             new InstanceId(self::stringField($decoded, 'instance_id')),
             new KeyId(self::stringField($decoded, 'public_key_id')),
+            new KeyId(self::stringField($decoded, 'issuer_key_id')),
             CapabilitySet::authorized($authorized),
             self::timeField($decoded, 'not_before'),
             self::timeField($decoded, 'not_after'),

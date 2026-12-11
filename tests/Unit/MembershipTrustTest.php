@@ -32,7 +32,9 @@ use PHPUnit\Framework\TestCase;
 
 final class MembershipTrustTest extends TestCase
 {
-    private KeyId $keyId;
+    private KeyId $memberId;
+
+    private KeyId $issuerId;
 
     private TrustAnchor $anchor;
 
@@ -40,9 +42,10 @@ final class MembershipTrustTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->keyId = new KeyId('pay-2026');
-        $this->anchor = new TrustAnchor($this->keyId, 'RS256', new PublicMaterial('public-key-material'));
-        $this->credential = $this->credentialFor($this->keyId, [NodeCapability::Aggregator]);
+        $this->memberId = new KeyId('member-2026');
+        $this->issuerId = new KeyId('issuer-2026');
+        $this->anchor = new TrustAnchor($this->issuerId, 'RS256', new PublicMaterial('public-key-material'));
+        $this->credential = $this->credentialFor($this->memberId, $this->issuerId, [NodeCapability::Aggregator]);
     }
 
     public function testActiveMembershipRequiresAFreshAbsenceInsideTheWindow(): void
@@ -89,6 +92,20 @@ final class MembershipTrustTest extends TestCase
         );
         self::assertSame(MembershipState::StaleRevocation, $policy->evaluate($this->credential, $this->anchor, $now, $this->stale()));
         self::assertSame(MembershipState::RevocationUnavailable, $policy->evaluate($this->credential, $this->anchor, $now, $this->unavailable()));
+        self::assertSame(MembershipState::UnrelatedRevocation, $policy->evaluate($this->credential, $this->anchor, $now, $this->unrelated()));
+        self::assertSame(MembershipState::StaleRevocation, $policy->evaluate($this->credential, $this->anchor, $now, $this->staleUnrelatedRecord()));
+    }
+
+    public function testMemberKeyDoesNotSatisfyTheIssuerAnchor(): void
+    {
+        $state = (new MembershipTrustPolicy())->evaluate(
+            $this->credential,
+            new TrustAnchor($this->memberId, 'RS256', new PublicMaterial('public-key-material')),
+            UtcTimestamp::parse('2026-12-11T18:00:00Z'),
+            $this->absent(),
+        );
+
+        self::assertSame(MembershipState::Untrusted, $state);
     }
 
     public function testAnchorKeyMismatchIsUntrusted(): void
@@ -106,11 +123,11 @@ final class MembershipTrustTest extends TestCase
     public function testAuthorizedCapabilitiesComeFromTheVerifiedPayload(): void
     {
         $pair = RsaKeyPair::generate();
-        $anchor = Rs256TrustAnchors::create($this->keyId, $pair->publicPem());
-        $credential = $this->credentialFor($this->keyId, [NodeCapability::Aggregator]);
+        $anchor = Rs256TrustAnchors::create($this->issuerId, $pair->publicPem());
+        $credential = $this->credentialFor($this->memberId, $this->issuerId, [NodeCapability::Aggregator]);
         $payload = CanonicalMembership::encode($credential);
-        $signed = new SignedDocument($payload, (new Rs256Signer($this->keyId, $pair->privateKey()))->sign($payload, $this->keyId), 1);
-        $assessment = (new MembershipAssessor())->assess($signed, $anchor, UtcTimestamp::parse('2026-12-11T18:00:00Z'), $this->absent());
+        $signed = new SignedDocument($payload, (new Rs256Signer($this->issuerId, $pair->privateKey()))->sign($payload, $this->issuerId), 1);
+        $assessment = (new MembershipAssessor())->assess($signed, $anchor, new NetworkId('acme'), UtcTimestamp::parse('2026-12-11T18:00:00Z'), $this->absent());
 
         self::assertSame(MembershipState::Active, $assessment->state);
         self::assertNotNull($assessment->credential);
@@ -128,9 +145,9 @@ final class MembershipTrustTest extends TestCase
     public function testChangedCapabilityBytesAreRejected(): void
     {
         $pair = RsaKeyPair::generate();
-        $anchor = Rs256TrustAnchors::create($this->keyId, $pair->publicPem());
-        $payload = CanonicalMembership::encode($this->credentialFor($this->keyId, [NodeCapability::Aggregator]));
-        $signature = (new Rs256Signer($this->keyId, $pair->privateKey()))->sign($payload, $this->keyId);
+        $anchor = Rs256TrustAnchors::create($this->issuerId, $pair->publicPem());
+        $payload = CanonicalMembership::encode($this->credentialFor($this->memberId, $this->issuerId, [NodeCapability::Aggregator]));
+        $signature = (new Rs256Signer($this->issuerId, $pair->privateKey()))->sign($payload, $this->issuerId);
         $tampered = str_replace('aggregator', 'registry', $payload);
         self::assertNotSame($payload, $tampered);
 
@@ -138,6 +155,7 @@ final class MembershipTrustTest extends TestCase
         (new MembershipAssessor())->assess(
             new SignedDocument($tampered, $signature, 1),
             $anchor,
+            new NetworkId('acme'),
             UtcTimestamp::parse('2026-12-11T18:00:00Z'),
             $this->absent(),
         );
@@ -146,12 +164,13 @@ final class MembershipTrustTest extends TestCase
     public function testRevokedCredentialDoesNotExposeCapabilities(): void
     {
         $pair = RsaKeyPair::generate();
-        $anchor = Rs256TrustAnchors::create($this->keyId, $pair->publicPem());
-        $payload = CanonicalMembership::encode($this->credentialFor($this->keyId, [NodeCapability::Registry]));
-        $signed = new SignedDocument($payload, (new Rs256Signer($this->keyId, $pair->privateKey()))->sign($payload, $this->keyId), 1);
+        $anchor = Rs256TrustAnchors::create($this->issuerId, $pair->publicPem());
+        $payload = CanonicalMembership::encode($this->credentialFor($this->memberId, $this->issuerId, [NodeCapability::Registry]));
+        $signed = new SignedDocument($payload, (new Rs256Signer($this->issuerId, $pair->privateKey()))->sign($payload, $this->issuerId), 1);
         $assessment = (new MembershipAssessor())->assess(
             $signed,
             $anchor,
+            new NetworkId('acme'),
             UtcTimestamp::parse('2026-12-11T18:00:00Z'),
             $this->effective(),
         );
@@ -163,25 +182,26 @@ final class MembershipTrustTest extends TestCase
     public function testNonCanonicalMembershipJsonIsRejectedAfterAValidSignature(): void
     {
         $pair = RsaKeyPair::generate();
-        $anchor = Rs256TrustAnchors::create($this->keyId, $pair->publicPem());
-        $canonical = CanonicalMembership::encode($this->credentialFor($this->keyId, []));
+        $anchor = Rs256TrustAnchors::create($this->issuerId, $pair->publicPem());
+        $canonical = CanonicalMembership::encode($this->credentialFor($this->memberId, $this->issuerId, []));
         $pretty = json_encode(json_decode($canonical, true, 8, JSON_THROW_ON_ERROR), JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
-        $signed = new SignedDocument($pretty, (new Rs256Signer($this->keyId, $pair->privateKey()))->sign($pretty, $this->keyId), 1);
+        $signed = new SignedDocument($pretty, (new Rs256Signer($this->issuerId, $pair->privateKey()))->sign($pretty, $this->issuerId), 1);
 
         $this->expectException(MembershipRejected::class);
         $this->expectExceptionMessage('Membership payload is not the canonical JSON form.');
-        (new MembershipAssessor())->assess($signed, $anchor, UtcTimestamp::parse('2026-12-11T18:00:00Z'), $this->absent());
+        (new MembershipAssessor())->assess($signed, $anchor, new NetworkId('acme'), UtcTimestamp::parse('2026-12-11T18:00:00Z'), $this->absent());
     }
 
     /** @param list<NodeCapability> $capabilities */
-    private function credentialFor(KeyId $keyId, array $capabilities): MembershipCredential
+    private function credentialFor(KeyId $memberId, KeyId $issuerId, array $capabilities): MembershipCredential
     {
         return new MembershipCredential(
             new CredentialId('cred-1'),
             new NetworkId('acme'),
             new ServiceId('payment'),
             new InstanceId('payment-1'),
-            $keyId,
+            $memberId,
+            $issuerId,
             CapabilitySet::authorized($capabilities),
             UtcTimestamp::parse('2026-12-11T12:00:00Z'),
             UtcTimestamp::parse('2026-12-12T12:00:00Z'),
@@ -207,6 +227,30 @@ final class MembershipTrustTest extends TestCase
             $at,
             UtcTimestamp::parse('2026-12-11T18:01:00Z'),
             new RevocationRecord('rev-1', SubjectKind::Instance, 'payment-1', $at),
+        );
+    }
+
+    private function unrelated(): RevocationObservation
+    {
+        $at = UtcTimestamp::parse('2026-12-11T18:00:00Z');
+
+        return new RevocationObservation(
+            RevocationObservationKind::Effective,
+            $at,
+            UtcTimestamp::parse('2026-12-11T18:01:00Z'),
+            new RevocationRecord('rev-9', SubjectKind::Credential, 'cred-9', $at),
+        );
+    }
+
+    private function staleUnrelatedRecord(): RevocationObservation
+    {
+        $at = UtcTimestamp::parse('2026-12-11T18:00:00Z');
+
+        return new RevocationObservation(
+            RevocationObservationKind::Stale,
+            $at,
+            $at,
+            new RevocationRecord('rev-9', SubjectKind::Credential, 'cred-9', $at),
         );
     }
 
