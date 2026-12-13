@@ -26,6 +26,9 @@ final class WorkloadProof
 {
     public const SCHEME = 'gemvc-workload-rs256';
 
+    /** Longest accepted `exp - iat`, in whole seconds. The verifier enforces this independently. */
+    public const MAX_LIFETIME_SECONDS = 3600;
+
     public static function sign(
         RsaPrivateKey $memberKey,
         MembershipCredential $credential,
@@ -39,8 +42,8 @@ final class WorkloadProof
         if ($audience === '' || strlen($audience) > 256) {
             throw new \InvalidArgumentException('Workload audience must be 1 to 256 characters.');
         }
-        if ($ttlSeconds < 1 || $ttlSeconds > 3600) {
-            throw new \InvalidArgumentException('Workload proof lifetime must be 1 to 3600 seconds.');
+        if ($ttlSeconds < 1 || $ttlSeconds > self::MAX_LIFETIME_SECONDS) {
+            throw new \InvalidArgumentException('Workload proof lifetime must be 1 to ' . self::MAX_LIFETIME_SECONDS . ' seconds.');
         }
         if (preg_match('/^[A-Za-z0-9_-]{16,128}$/', $nonce) !== 1) {
             throw new \InvalidArgumentException('Workload nonce is invalid.');

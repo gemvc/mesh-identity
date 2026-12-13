@@ -33,13 +33,13 @@ final class RequestBinding
         if (preg_match('/^[a-z0-9][a-z0-9._-]{0,127}$/', $destination) !== 1) {
             throw new \InvalidArgumentException('Request binding destination is not a mesh identifier.');
         }
-        if (
-            preg_match('#^/[A-Za-z0-9._~/-]{0,200}$#', $path) !== 1
-            || str_contains($path, '//')
-            || str_contains($path, '/./')
-            || str_contains($path, '/../')
-        ) {
+        if (preg_match('#^/[A-Za-z0-9._~/-]{0,200}$#', $path) !== 1 || str_contains($path, '//')) {
             throw new \InvalidArgumentException('Request binding path is not canonical.');
+        }
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '.' || $segment === '..') {
+                throw new \InvalidArgumentException('Request binding path is not canonical.');
+            }
         }
         $names = array_keys($query);
         sort($names);

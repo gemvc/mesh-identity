@@ -62,7 +62,7 @@ Scheme: `gemvc-workload-rs256`.
 
 Compact JWS: `BASE64URL({"alg":"RS256","kid":"<member-key-id>"}).BASE64URL(payload).BASE64URL(signature)`.
 
-Payload fields, in order: `aud`, optional `bnd`, `dst`, `exp`, `iat`, `ins`, `jti`, `net`, `sub`, `svc`. Times are whole Unix seconds. `jti` is 16 to 128 characters from `[A-Za-z0-9_-]`. The verifier accepts only RS256. It does not choose an algorithm from the header.
+Payload fields, in order: `aud`, optional `bnd`, `dst`, `exp`, `iat`, `ins`, `jti`, `net`, `sub`, `svc`. Times are whole Unix seconds. `jti` is 16 to 128 characters from `[A-Za-z0-9_-]`. The verifier accepts only RS256. It does not choose an algorithm from the header. `exp - iat` must be from 1 to 3600 seconds. The verifier enforces that limit even when the proof was not created by `WorkloadProof::sign()`.
 
 ```php
 $binding = RequestBinding::encode('POST', 'ledger', '/pay', ['order' => '1'], $body);
@@ -90,13 +90,13 @@ $verified = $authenticator->authenticate($proof, $context);
 
 `v1|{METHOD}|{destination}|{path}|{sha256 of sorted name=value pairs}|{sha256 of the raw body}`
 
-Query names are sorted. A different method, destination, path, query pair, or body is a different string. The authenticator compares that string with `hash_equals` when the context sets `requestBinding`. A proof that contains `bnd` is rejected when the verifier did not ask for a binding. Set the binding whenever the call must be tied to one request.
+Query names are sorted. A path segment of `.` or `..` is rejected, including a final segment such as `/.` or `/payment/..`. A different method, destination, path, query pair, or body is a different string. The authenticator compares that string with `hash_equals` when the context sets `requestBinding`. A proof that contains `bnd` is rejected when the verifier did not ask for a binding. Set the binding whenever the call must be tied to one request.
 
 The member public key is the PEM stored at enrollment. A key supplied beside the proof is ignored. The returned `VerifiedWorkloadContext` uses the stored network, service, instance, and credential id.
 
 ## Replay and revocation
 
-`InMemoryReplayGuard` and `InMemoryChallengeStore` keep their state in one PHP process. `accept()` checks and records the nonce in one method, with no yield between the check and the write. Another worker or process has an empty store and will accept the same nonce. Do not describe that as distributed replay protection. Replace `ChallengeStore`, `ReplayGuard`, and `MembershipDirectory` when more than one process must agree.
+The authenticator gives `ReplayGuard` a SHA-256 of the network id, credential id, and `jti`, not the raw nonce. The same proof cannot be accepted twice. The same nonce on another credential or network is a different key. `InMemoryReplayGuard` and `InMemoryChallengeStore` keep their state in one PHP process. `accept()` checks and records the nonce in one method, with no yield between the check and the write. Another worker or process has an empty store and will accept the same nonce. Do not describe that as distributed replay protection. Replace `ChallengeStore`, `ReplayGuard`, and `MembershipDirectory` when more than one process must agree.
 
 `NetworkRevocationSource` must return an observation already limited to the credential's network. A different network id fails closed. It is not treated as verified absence. Stale and unavailable observations fail closed. This package does not fetch or store revocations. Return `Absent` only after a verified check for that network.
 

@@ -124,6 +124,9 @@ final class Rs256WorkloadAuthenticator implements WorkloadAuthenticator
         if ($issuedAt > $now) {
             throw new AuthenticationFailed('Workload proof is not yet valid.');
         }
+        if ($expiresAt - $issuedAt > WorkloadProof::MAX_LIFETIME_SECONDS) {
+            throw new AuthenticationFailed('Workload proof lifetime exceeds the maximum.');
+        }
         if ($expiresAt <= $now || $issuedAt >= $expiresAt) {
             throw new AuthenticationFailed('Workload proof has expired.');
         }
@@ -142,7 +145,10 @@ final class Rs256WorkloadAuthenticator implements WorkloadAuthenticator
             throw new AuthenticationFailed('Workload membership is not active.');
         }
         try {
-            $this->replays->accept($nonce, $expected->now);
+            $this->replays->accept(
+                WorkloadReplay::id($stored->credential->networkId->value, $stored->credential->credentialId->value, $nonce),
+                $expected->now,
+            );
         } catch (ReplayRejectedException $exception) {
             throw new AuthenticationFailed('Workload proof was already accepted.', 0, $exception);
         }
