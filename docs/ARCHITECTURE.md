@@ -31,3 +31,7 @@ This package does not replace TLS. Workload authentication does not replace endp
 A workload proof on a request does not authenticate the response. The response statement mesh-http must add is specified in mesh-contracts `docs/WIRE.md`. It reuses the existing detached signer. It is not implemented here.
 
 `PayloadStatement` covers command or event identity, the idempotency key, and the payload digest. Assessing membership at the consumer's current time does not prove the producer was authorized when the statement was created. A producer timestamp is not that proof. Trusted publication-time evidence is a later design.
+
+## Deferred
+
+Fast Internal Trust is a proposed optional HMAC-SHA256 provider for an explicitly configured service relationship. It is not implemented. RS256 is the only workload authentication mechanism in this package. Private network placement does not establish identity. The proposal, the controls that would remain mandatory, and the measurements required before any implementation are recorded in [ADR-FAST-INTERNAL-TRUST.md](adr/ADR-FAST-INTERNAL-TRUST.md). Status: **Proposed — Deferred**. This repository has no separate roadmap file. This section is the deferred entry.
