@@ -1,10 +1,15 @@
 {
     "name": "gemvc/mesh-identity",
-    "version": "0.1.3",
     "description": "RS256 enrollment, membership, workload authentication, and user delegation for GEMVC Mesh. No HTTP transport.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["gemvc", "mesh", "jws", "rs256", "identity"],
+    "keywords": [
+        "gemvc",
+        "mesh",
+        "jws",
+        "rs256",
+        "identity"
+    ],
     "authors": [
         {
             "name": "Ali Khorsandfard",
@@ -44,15 +49,6 @@
         "phpstan": "phpstan analyse --no-progress",
         "test": "phpunit --no-coverage"
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../mesh-contracts",
-            "options": {
-                "canonical": false
-            }
-        }
-    ],
     "minimum-stability": "stable",
     "prefer-stable": true
 }

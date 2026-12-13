@@ -2,6 +2,8 @@
 
 Additive user delegation on top of 0.1.2 workload authentication. No change to `WorkloadProof` wire form, enrollment, or existing public APIs.
 
-Depends on unpublished `gemvc/mesh-contracts` 0.4.1 via Composer `^0.4.1`. Local development uses a path repository to `../mesh-contracts`. Do not publish this package until that contracts candidate is published. Remove the path repository at publish time.
+Grant revocation is irreversible for a grant id. Optional `FileGrantRevocationCheckpoint` stores a durable anti-rollback high water and tombstones so a restart plus an older signed snapshot cannot restore a revoked grant. Missing checkpoints stay unavailable. Reinstatement requires a new grant id. This is not Mesh Sync.
+
+Depends on `gemvc/mesh-contracts` `^0.4.1`. Publish-ready `composer.json` has no `version` field and no path repositories. Local unpublished development: `COMPOSER=composer.local.json composer install`. Do not publish until contracts 0.4.1 is on Packagist.
 
 See [DELEGATION.md](DELEGATION.md).

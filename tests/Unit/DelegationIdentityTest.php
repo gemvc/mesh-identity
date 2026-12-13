@@ -35,6 +35,7 @@ use Gemvc\Mesh\Identity\Crypto\Base64Url;
 use Gemvc\Mesh\Identity\Crypto\RsaKeyPair;
 use Gemvc\Mesh\Identity\Crypto\Rs256;
 use Gemvc\Mesh\Identity\Delegation\CanonicalGrantRevocationSet;
+use Gemvc\Mesh\Identity\Delegation\FileGrantRevocationCheckpoint;
 use Gemvc\Mesh\Identity\Delegation\Rs256DelegatedAuthentication;
 use Gemvc\Mesh\Identity\Delegation\Rs256DelegatorGrantAuthority;
 use Gemvc\Mesh\Identity\Delegation\Rs256DelegatorGrantVerifier;
@@ -525,6 +526,75 @@ final class DelegationIdentityTest extends TestCase
         );
         $this->expectException(AuthenticationFailed::class);
         $directory->load($this->grantAuthority->signRevocationSet($conflict));
+    }
+
+    public function testLaterSnapshotOmittingARevokeDoesNotRestoreTheGrant(): void
+    {
+        $directory = new Rs256GrantRevocationDirectory(self::$issuer);
+        $agg = $this->enrollAggregator();
+        $grant = $this->grantFor($agg);
+        $directory->load($this->grantAuthority->signRevocationSet(new CanonicalGrantRevocationSet(
+            $this->network,
+            UtcTimestamp::parse('2026-12-13T21:30:00Z'),
+            UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+            [new DelegatorGrantRevoke('dgr-1', $grant->grantId, $grant->subjectCredentialId, UtcTimestamp::parse('2026-12-13T21:30:00Z'))],
+        )));
+        $directory->load($this->grantAuthority->signRevocationSet(new CanonicalGrantRevocationSet(
+            $this->network,
+            UtcTimestamp::parse('2026-12-13T21:45:00Z'),
+            UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+            [],
+        )));
+        self::assertSame(GrantRevocationObservationKind::Effective, $directory->observe($grant, $this->clock->now())->kind);
+    }
+
+    public function testRestartSafeCheckpointRejectsOlderSignedSet(): void
+    {
+        $path = sys_get_temp_dir() . '/mesh-grant-revocation-' . bin2hex(random_bytes(8)) . '.json';
+        try {
+            $agg = $this->enrollAggregator();
+            $grant = $this->grantFor($agg);
+            $empty = new CanonicalGrantRevocationSet(
+                $this->network,
+                UtcTimestamp::parse('2026-12-13T21:00:00Z'),
+                UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+                [],
+            );
+            $revoking = new CanonicalGrantRevocationSet(
+                $this->network,
+                UtcTimestamp::parse('2026-12-13T21:30:00Z'),
+                UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+                [new DelegatorGrantRevoke('dgr-1', $grant->grantId, $grant->subjectCredentialId, UtcTimestamp::parse('2026-12-13T21:30:00Z'))],
+            );
+            $first = new Rs256GrantRevocationDirectory(self::$issuer, new FileGrantRevocationCheckpoint($path));
+            $first->load($this->grantAuthority->signRevocationSet($empty));
+            $first->load($this->grantAuthority->signRevocationSet($revoking));
+            self::assertSame(GrantRevocationObservationKind::Effective, $first->observe($grant, $this->clock->now())->kind);
+
+            $restarted = new Rs256GrantRevocationDirectory(self::$issuer, new FileGrantRevocationCheckpoint($path));
+            self::assertSame(GrantRevocationObservationKind::Effective, $restarted->observe($grant, $this->clock->now())->kind);
+            try {
+                $restarted->load($this->grantAuthority->signRevocationSet($empty));
+                self::fail('Older revocation set was accepted after restart.');
+            } catch (AuthenticationFailed $exception) {
+                self::assertStringContainsString('roll back', $exception->getMessage());
+            }
+            self::assertSame(GrantRevocationObservationKind::Effective, $restarted->observe($grant, $this->clock->now())->kind);
+        } finally {
+            @unlink($path);
+            @unlink($path . '.tmp');
+        }
+    }
+
+    public function testMissingCheckpointStaysUnavailable(): void
+    {
+        $path = sys_get_temp_dir() . '/mesh-grant-revocation-missing-' . bin2hex(random_bytes(8)) . '.json';
+        $directory = new Rs256GrantRevocationDirectory(self::$issuer, new FileGrantRevocationCheckpoint($path));
+        $agg = $this->enrollAggregator();
+        self::assertSame(
+            GrantRevocationObservationKind::Unavailable,
+            $directory->observe($this->grantFor($agg), $this->clock->now())->kind,
+        );
     }
 
     public function testInvalidRevocationSnapshotDoesNotClearAcceptedKnowledge(): void
