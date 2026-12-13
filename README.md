@@ -11,6 +11,7 @@ This package does not serve HTTP, store a registry, or distribute private keys. 
 | [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md) | RS256, detached JWS, membership JSON |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Published contracts this package implements |
 | [docs/RELEASE-0.1.2.md](docs/RELEASE-0.1.2.md) | Current release notes |
+| [docs/adr/ADR-FAST-INTERNAL-TRUST.md](docs/adr/ADR-FAST-INTERNAL-TRUST.md) | Proposed HMAC provider — deferred, not implemented |
 
 Issuer keys and member keys are independent. A key the node generates does not grant membership. The operator authorizer chooses capabilities. A membership signature is not proof that the current caller holds the member private key. Workload authentication checks that key separately.
 
