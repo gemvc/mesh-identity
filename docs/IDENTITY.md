@@ -107,3 +107,7 @@ The authenticator gives `ReplayGuard` a SHA-256 of the network id, credential id
 The in-memory classes are for tests and a single local process. A production deployment needs its own `ChallengeStore`, `ReplayGuard`, and `MembershipDirectory` with storage that all workers of that authority or verifier can see. Those replacements are not in this package. Distributed replay storage is an adapter responsibility. Private keys stay in `RsaPrivateKey` and must not be logged or placed in a membership.
 
 Workload authentication does not replace TLS. It does not grant endpoint or business authorization. Transport packages implement their own binding of a workload proof to a request. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## User delegation
+
+See [DELEGATION.md](DELEGATION.md). Grant and statement verification reuse RS256. HTTP Profile D and mesh-http integration are not in this package.

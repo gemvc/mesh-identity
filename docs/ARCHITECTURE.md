@@ -24,7 +24,7 @@ This package does not replace TLS. Workload authentication does not replace endp
 
 ## Payload and binding
 
-`gemvc/mesh-identity` 0.1.2 requires `gemvc/mesh-contracts` `^0.4`. Composer `^0.3` does not install 0.4.0. Application bytes live in `ApplicationPayload`. This package does not parse them.
+`gemvc/mesh-identity` 0.1.3 requires `gemvc/mesh-contracts` `^0.4.1`. Workload authentication from 0.1.2 is unchanged. Application bytes live in `ApplicationPayload`. This package does not parse them. User delegation is documented in [DELEGATION.md](DELEGATION.md).
 
 `RequestBinding::encode()` remains the HTTP version 1 helper. Its string is unchanged and does not cover content metadata. Version 2 digests are built by the transport adapter with `CanonicalBinding`. This package compares the opaque `bnd` value and does not interpret the domain or the fields. A version 2 policy does not accept a version 1 string.
 

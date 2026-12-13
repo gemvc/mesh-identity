@@ -1,6 +1,6 @@
 {
     "name": "gemvc/mesh-identity",
-    "description": "RS256 enrollment, membership, and workload authentication for GEMVC Mesh. No HTTP transport.",
+    "description": "RS256 enrollment, membership, workload authentication, and user delegation for GEMVC Mesh. No HTTP transport.",
     "type": "library",
     "license": "MIT",
     "keywords": ["gemvc", "mesh", "jws", "rs256", "identity"],
@@ -13,7 +13,7 @@
     "require": {
         "php": ">=8.2",
         "ext-openssl": "*",
-        "gemvc/mesh-contracts": "^0.4"
+        "gemvc/mesh-contracts": "^0.4.1"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",
@@ -43,6 +43,15 @@
         "phpstan": "phpstan analyse --no-progress",
         "test": "phpunit --no-coverage"
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../mesh-contracts",
+            "options": {
+                "canonical": false
+            }
+        }
+    ],
     "minimum-stability": "stable",
     "prefer-stable": true
 }

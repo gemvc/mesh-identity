@@ -4,21 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5457b2ab2134bbfb9f744c5dc147dad5",
+    "content-hash": "170e1ae1dac8dff93d7ff3deabcf5d11",
     "packages": [
         {
             "name": "gemvc/mesh-contracts",
-            "version": "0.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/gemvc/mesh-contracts.git",
-                "reference": "fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68"
-            },
+            "version": "0.4.1",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/gemvc/mesh-contracts/zipball/fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68",
-                "reference": "fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68",
-                "shasum": ""
+                "type": "path",
+                "url": "../mesh-contracts",
+                "reference": "a93c070e4fd0ba0b5340a3896874f62f7c0ce93f"
             },
             "require": {
                 "php": ">=8.2"
@@ -76,6 +70,9 @@
             "support": {
                 "issues": "https://github.com/gemvc/mesh-contracts/issues",
                 "source": "https://github.com/gemvc/mesh-contracts"
+            },
+            "transport-options": {
+                "relative": true
             }
         }
     ],

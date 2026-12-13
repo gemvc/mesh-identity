@@ -1,10 +1,10 @@
 # Contract compatibility
 
-Source of truth: `gemvc/mesh-contracts` 0.4.0 (`fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68`). This package requires `^0.4`. Composer `^0.3` does not install 0.4.0. `Enrollment` returns `EnrollmentResult`. Application payload bytes are `ApplicationPayload`. This package does not parse them.
+Source of truth for 0.1.3: unpublished `gemvc/mesh-contracts` 0.4.1 (local candidate). This package requires `^0.4.1`. Existing 0.1.2 public APIs remain compatible with contracts `^0.4`. `Enrollment` returns `EnrollmentResult`. Application payload bytes are `ApplicationPayload`. This package does not parse them.
 
 ## Implemented
 
-| Published contract | Class |
+| Contract | Class |
 |---|---|
 | `Signer` | `Gemvc\Mesh\Identity\Jws\Rs256Signer` |
 | `SignatureVerifier` | `Gemvc\Mesh\Identity\Jws\Rs256SignatureVerifier` |
@@ -12,6 +12,10 @@ Source of truth: `gemvc/mesh-contracts` 0.4.0 (`fe96a95a1e084b2d9dd23bd2e22d145a
 | `Enrollment` | `Gemvc\Mesh\Identity\Enrollment\Rs256Enrollment` |
 | `ReplayGuard` | `Gemvc\Mesh\Identity\Replay\InMemoryReplayGuard` |
 | `WorkloadAuthenticator` | `Gemvc\Mesh\Identity\Workload\Rs256WorkloadAuthenticator` |
+| `DelegatorGrantVerifier` | `Gemvc\Mesh\Identity\Delegation\Rs256DelegatorGrantVerifier` |
+| `UserDelegationIssuer` | `Gemvc\Mesh\Identity\Delegation\Rs256UserDelegationIssuer` |
+| `UserDelegationVerifier` | `Gemvc\Mesh\Identity\Delegation\Rs256UserDelegationVerifier` |
+| `GrantRevocationSource` | `Rs256GrantRevocationDirectory`, `UnavailableGrantRevocationSource` |
 
 `MembershipAssessor` is not a new contract. It parses the payload, calls `SignatureVerifier`, then `TrustPolicy`.
 
