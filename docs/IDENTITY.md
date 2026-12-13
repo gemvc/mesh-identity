@@ -90,7 +90,9 @@ $verified = $authenticator->authenticate($proof, $context);
 
 `v1|{METHOD}|{destination}|{path}|{sha256 of sorted name=value pairs}|{sha256 of the raw body}`
 
-Query names are sorted. A path segment of `.` or `..` is rejected, including a final segment such as `/.` or `/payment/..`. A different method, destination, path, query pair, or body is a different string. The authenticator compares that string with `hash_equals` when the context sets `requestBinding`. A proof that contains `bnd` is rejected when the verifier did not ask for a binding. Set the binding whenever the call must be tied to one request.
+That version 1 string is unchanged. It does not cover media type, media type parameters, or content encoding. Query names are sorted. A path segment of `.` or `..` is rejected, including a final segment such as `/.` or `/payment/..`. A different method, destination, path, query pair, or body is a different string. The authenticator compares that string with `hash_equals` when the context sets `requestBinding`. A proof that contains `bnd` is rejected when the verifier did not ask for a binding. Set the binding whenever the call must be tied to one request.
+
+Binding version 2 is `CanonicalBinding` in `gemvc/mesh-contracts` 0.4.0. The adapter that owns the transport builds the field list, including content metadata, and passes `v2|{domain}|{sha256}` as the opaque string. This package does not read HTTP paths, query, or broker addresses out of that string. A verifier that expects version 2 rejects a version 1 string because the values are different.
 
 The member public key is the PEM stored at enrollment. A key supplied beside the proof is ignored. The returned `VerifiedWorkloadContext` uses the stored network, service, instance, and credential id.
 

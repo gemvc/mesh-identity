@@ -1,6 +1,6 @@
 # Contract compatibility
 
-Source of truth: `gemvc/mesh-contracts` 0.3.0 (`e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac`). This package requires `^0.3`. `Enrollment` returns `EnrollmentResult`.
+Source of truth: `gemvc/mesh-contracts` 0.4.0 (`fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68`). This package requires `^0.4`. Composer `^0.3` does not install 0.4.0. `Enrollment` returns `EnrollmentResult`. Application payload bytes are `ApplicationPayload`. This package does not parse them.
 
 ## Implemented
 

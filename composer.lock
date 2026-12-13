@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3a3e3e1e4e26778d55b07733d2e3ccb9",
+    "content-hash": "5457b2ab2134bbfb9f744c5dc147dad5",
     "packages": [
         {
             "name": "gemvc/mesh-contracts",
-            "version": "0.3.0",
+            "version": "0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gemvc/mesh-contracts.git",
-                "reference": "e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac"
+                "reference": "fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/gemvc/mesh-contracts/zipball/e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac",
-                "reference": "e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac",
+                "url": "https://api.github.com/repos/gemvc/mesh-contracts/zipball/fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68",
+                "reference": "fe96a95a1e084b2d9dd23bd2e22d145a5ba15a68",
                 "shasum": ""
             },
             "require": {
@@ -33,7 +33,29 @@
                     "Gemvc\\Mesh\\Contracts\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Gemvc\\Mesh\\Contracts\\Tests\\": "tests/"
+                }
+            },
+            "archive": {
+                "exclude": [
+                    "/tests",
+                    "/.github",
+                    "/.phpunit.cache",
+                    "/.phpunit.result.cache",
+                    "/phpunit.xml",
+                    "/phpstan.neon"
+                ]
+            },
+            "scripts": {
+                "phpstan": [
+                    "phpstan analyse --no-progress"
+                ],
+                "test": [
+                    "phpunit --no-coverage"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -54,8 +76,7 @@
             "support": {
                 "issues": "https://github.com/gemvc/mesh-contracts/issues",
                 "source": "https://github.com/gemvc/mesh-contracts"
-            },
-            "time": "2026-12-11T23:07:17+00:00"
+            }
         }
     ],
     "packages-dev": [

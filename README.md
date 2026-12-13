@@ -1,6 +1,6 @@
 # gemvc/mesh-identity
 
-RS256 enrollment, membership, and workload authentication for GEMVC Mesh. PHP `>= 8.2`, `ext-openssl`, and `gemvc/mesh-contracts` `^0.3`.
+RS256 enrollment, membership, and workload authentication for GEMVC Mesh. PHP `>= 8.2`, `ext-openssl`, and `gemvc/mesh-contracts` `^0.4`.
 
 This package does not serve HTTP, store a registry, or distribute private keys. OpenSSL performs RS256. The package does not implement RSA or SHA-256.
 
@@ -10,7 +10,7 @@ This package does not serve HTTP, store a registry, or distribute private keys. 
 | [docs/IDENTITY.md](docs/IDENTITY.md) | Enrollment, renewal, workload proofs, request binding, revocation, limits |
 | [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md) | RS256, detached JWS, membership JSON |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Published contracts this package implements |
-| [docs/RELEASE-0.1.1.md](docs/RELEASE-0.1.1.md) | Current release notes |
+| [docs/RELEASE-0.1.2.md](docs/RELEASE-0.1.2.md) | Current release notes |
 
 Issuer keys and member keys are independent. A key the node generates does not grant membership. The operator authorizer chooses capabilities. A membership signature is not proof that the current caller holds the member private key. Workload authentication checks that key separately.
 
