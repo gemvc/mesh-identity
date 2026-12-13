@@ -11,7 +11,7 @@ This package does not serve HTTP, store a registry, or distribute private keys. 
 | [docs/DELEGATION.md](docs/DELEGATION.md) | Delegator grants, user-delegation statements, grant revocation |
 | [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md) | RS256, detached JWS, membership JSON |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Contracts this package implements |
-| [docs/RELEASE-0.1.3.md](docs/RELEASE-0.1.3.md) | Current candidate notes |
+| [docs/RELEASE-0.1.3.md](docs/RELEASE-0.1.3.md) | Current release notes |
 | [docs/RELEASE-0.1.2.md](docs/RELEASE-0.1.2.md) | Previous release notes |
 | [docs/adr/ADR-FAST-INTERNAL-TRUST.md](docs/adr/ADR-FAST-INTERNAL-TRUST.md) | Proposed HMAC provider — deferred, not implemented |
 

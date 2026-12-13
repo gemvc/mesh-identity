@@ -4,15 +4,21 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "472553a87eb3241058b980825d2a3c3b",
+    "content-hash": "5b415dcc05170b85e9bc668448c83b49",
     "packages": [
         {
             "name": "gemvc/mesh-contracts",
             "version": "0.4.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/gemvc/mesh-contracts.git",
+                "reference": "04d7977b97904fe8689c17120f0ada1ab50bb3be"
+            },
             "dist": {
-                "type": "path",
-                "url": "../mesh-contracts",
-                "reference": "1ac3a3a2b53e2091fbb9d09c6a4965163a183b5c"
+                "type": "zip",
+                "url": "https://api.github.com/repos/gemvc/mesh-contracts/zipball/04d7977b97904fe8689c17120f0ada1ab50bb3be",
+                "reference": "04d7977b97904fe8689c17120f0ada1ab50bb3be",
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.2"
@@ -27,29 +33,7 @@
                     "Gemvc\\Mesh\\Contracts\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Gemvc\\Mesh\\Contracts\\Tests\\": "tests/"
-                }
-            },
-            "archive": {
-                "exclude": [
-                    "/tests",
-                    "/.github",
-                    "/.phpunit.cache",
-                    "/.phpunit.result.cache",
-                    "/phpunit.xml",
-                    "/phpstan.neon"
-                ]
-            },
-            "scripts": {
-                "phpstan": [
-                    "phpstan analyse --no-progress"
-                ],
-                "test": [
-                    "phpunit --no-coverage"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -71,9 +55,7 @@
                 "issues": "https://github.com/gemvc/mesh-contracts/issues",
                 "source": "https://github.com/gemvc/mesh-contracts"
             },
-            "transport-options": {
-                "relative": true
-            }
+            "time": "2026-12-13T23:02:37+00:00"
         }
     ],
     "packages-dev": [
