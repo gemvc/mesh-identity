@@ -1,14 +1,16 @@
 # gemvc/mesh-identity
 
-RS256 trust foundation for GEMVC Mesh. PHP `>= 8.2`, `ext-openssl`, and `gemvc/mesh-contracts` `^0.2`.
+RS256 enrollment, membership, and workload authentication for GEMVC Mesh. PHP `>= 8.2`, `ext-openssl`, and `gemvc/mesh-contracts` `^0.3`.
 
-Recommended initial version: 0.1.0. This tree is local. It has not been tagged or published.
-
-The package generates RSA keys, checks public keys, signs and verifies detached compact JWS (RS256), and applies the published membership trust policy. It does not enroll members, serve HTTP, or store revocations.
+This package does not serve HTTP, store a registry, or distribute private keys. OpenSSL performs RS256. The package does not implement RSA or SHA-256.
 
 | Document | Contents |
 |---|---|
-| [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md) | Standards, library choice, signed-payload rules |
-| [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | How this code sits on mesh-contracts 0.1.0 |
+| [docs/IDENTITY.md](docs/IDENTITY.md) | Enrollment, renewal, workload proofs, request binding, revocation, limits |
+| [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md) | RS256, detached JWS, membership JSON |
+| [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Published contracts this package implements |
+| [docs/RELEASE-0.1.0.md](docs/RELEASE-0.1.0.md) | Release notes |
 
-OpenSSL performs the RSA operation. This package does not implement RSA, SHA-256, or PKCS#1.
+Issuer keys and member keys are independent. A key the node generates does not grant membership. The operator authorizer chooses capabilities. A membership signature is not proof that the current caller holds the member private key. Workload authentication checks that key separately.
+
+In-memory challenge and replay stores are process-local. They are not distributed replay protection. Revocation observations must already be network-scoped. This package does not fetch or store them.

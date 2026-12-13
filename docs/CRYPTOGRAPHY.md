@@ -47,3 +47,7 @@ Generation uses OpenSSL at 2048, 3072, or 4096 bits. Trust anchors must be RSA p
 `public_key_id` is the member key id. `issuer_key_id` is the authority. A 0.1.0 payload has neither `membership_version` nor `issuer_key_id` and is rejected.
 
 Encoding uses `JSON_UNESCAPED_SLASHES` and `JSON_UNESCAPED_UNICODE`, with no extra whitespace. Capability order is the order on the credential. Timestamps are `YYYY-MM-DDTHH:MM:SSZ`. A signature over any other JSON shape is not treated as a membership, even when the signature bytes check.
+
+## Workload proof
+
+A workload proof is a compact RS256 JWS, not a detached membership signature. The same OpenSSL operation signs `BASE64URL(header).BASE64URL(payload)`. The header is still only `alg` and `kid`. The member key signs it. The issuer key signs the membership. No JWT library was added.

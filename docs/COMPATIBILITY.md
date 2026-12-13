@@ -1,6 +1,6 @@
 # Contract compatibility
 
-Source of truth: `gemvc/mesh-contracts` 0.2.0, which separates `issuerKeyId` from `publicKeyId`. The published 0.1.0 package does not contain that field. This package requires `^0.2`.
+Source of truth: `gemvc/mesh-contracts` 0.3.0 (`e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac`). This package requires `^0.3`. `Enrollment` returns `EnrollmentResult`.
 
 ## Implemented
 
@@ -9,6 +9,9 @@ Source of truth: `gemvc/mesh-contracts` 0.2.0, which separates `issuerKeyId` fro
 | `Signer` | `Gemvc\Mesh\Identity\Jws\Rs256Signer` |
 | `SignatureVerifier` | `Gemvc\Mesh\Identity\Jws\Rs256SignatureVerifier` |
 | `TrustPolicy` | `Gemvc\Mesh\Identity\Trust\MembershipTrustPolicy` |
+| `Enrollment` | `Gemvc\Mesh\Identity\Enrollment\Rs256Enrollment` |
+| `ReplayGuard` | `Gemvc\Mesh\Identity\Replay\InMemoryReplayGuard` |
+| `WorkloadAuthenticator` | `Gemvc\Mesh\Identity\Workload\Rs256WorkloadAuthenticator` |
 
 `MembershipAssessor` is not a new contract. It parses the payload, calls `SignatureVerifier`, then `TrustPolicy`.
 
@@ -30,6 +33,6 @@ An effective revocation applies only through `RevocationRecord::appliesTo()`: th
 
 `SignedDocument.schemaVersion` stays 1. Membership JSON uses `membership_version` 2. A 0.1.0 membership object is rejected. This package does not copy the member key id into the issuer.
 
-No published interface was copied. `Enrollment`, `WorkloadAuthenticator`, and `UserAuthenticator` are not implemented.
+`UserAuthenticator` is not implemented. End-user authentication stays outside this package. `EnrollmentResult` is returned directly from `enroll()` and `renew()`. The class does not keep a last result.
 
 `TrustPolicy` does not fetch revocations. The caller supplies the observation. The record has no network id. Persistent revocation storage is out of scope.

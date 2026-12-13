@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "060c448a07f706083fa9b64ac2e4c726",
+    "content-hash": "3a3e3e1e4e26778d55b07733d2e3ccb9",
     "packages": [
         {
             "name": "gemvc/mesh-contracts",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gemvc/mesh-contracts.git",
-                "reference": "c3404926c4c421dd34d6e07acd4561e504dbcd94"
+                "reference": "e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/gemvc/mesh-contracts/zipball/c3404926c4c421dd34d6e07acd4561e504dbcd94",
-                "reference": "c3404926c4c421dd34d6e07acd4561e504dbcd94",
+                "url": "https://api.github.com/repos/gemvc/mesh-contracts/zipball/e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac",
+                "reference": "e01d4cc27ba35bfb2ade6c0b28f9ccf734d180ac",
                 "shasum": ""
             },
             "require": {
@@ -55,7 +55,7 @@
                 "issues": "https://github.com/gemvc/mesh-contracts/issues",
                 "source": "https://github.com/gemvc/mesh-contracts"
             },
-            "time": "2026-12-11T20:10:49+00:00"
+            "time": "2026-12-11T23:07:17+00:00"
         }
     ],
     "packages-dev": [
