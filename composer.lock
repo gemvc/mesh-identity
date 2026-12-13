@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "170e1ae1dac8dff93d7ff3deabcf5d11",
+    "content-hash": "472553a87eb3241058b980825d2a3c3b",
     "packages": [
         {
             "name": "gemvc/mesh-contracts",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mesh-contracts",
-                "reference": "a93c070e4fd0ba0b5340a3896874f62f7c0ce93f"
+                "reference": "1ac3a3a2b53e2091fbb9d09c6a4965163a183b5c"
             },
             "require": {
                 "php": ">=8.2"

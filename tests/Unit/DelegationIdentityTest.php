@@ -8,6 +8,7 @@ use Gemvc\Mesh\Contracts\Delegation\DelegationAuthorityPolicy;
 use Gemvc\Mesh\Contracts\Delegation\DelegationBinding;
 use Gemvc\Mesh\Contracts\Delegation\DelegationVerificationContext;
 use Gemvc\Mesh\Contracts\Delegation\DelegatorGrant;
+use Gemvc\Mesh\Contracts\Delegation\DelegatorGrantRevoke;
 use Gemvc\Mesh\Contracts\Delegation\GrantId;
 use Gemvc\Mesh\Contracts\Delegation\GrantRevocationObservationKind;
 use Gemvc\Mesh\Contracts\Delegation\RolePermissionMap;
@@ -486,6 +487,104 @@ final class DelegationIdentityTest extends TestCase
 
         self::assertSame(GrantRevocationObservationKind::Absent, $observation->kind);
         self::assertFalse($observation->failsClosed());
+    }
+
+    public function testOlderSignedRevocationSetCannotRestoreARevokedGrant(): void
+    {
+        $directory = new Rs256GrantRevocationDirectory(self::$issuer);
+        $agg = $this->enrollAggregator();
+        $grant = $this->grantFor($agg);
+        $older = new CanonicalGrantRevocationSet(
+            $this->network,
+            UtcTimestamp::parse('2026-12-13T21:00:00Z'),
+            UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+            [],
+        );
+        $newer = new CanonicalGrantRevocationSet(
+            $this->network,
+            UtcTimestamp::parse('2026-12-13T21:30:00Z'),
+            UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+            [new DelegatorGrantRevoke('dgr-1', $grant->grantId, $grant->subjectCredentialId, UtcTimestamp::parse('2026-12-13T21:30:00Z'))],
+        );
+        $directory->load($this->grantAuthority->signRevocationSet($newer));
+        self::assertSame(GrantRevocationObservationKind::Effective, $directory->observe($grant, $this->clock->now())->kind);
+        try {
+            $directory->load($this->grantAuthority->signRevocationSet($older));
+            self::fail('Older revocation set was accepted.');
+        } catch (AuthenticationFailed $exception) {
+            self::assertStringContainsString('roll back', $exception->getMessage());
+        }
+        self::assertSame(GrantRevocationObservationKind::Effective, $directory->observe($grant, $this->clock->now())->kind);
+        $directory->load($this->grantAuthority->signRevocationSet($newer));
+        self::assertSame(GrantRevocationObservationKind::Effective, $directory->observe($grant, $this->clock->now())->kind);
+        $conflict = new CanonicalGrantRevocationSet(
+            $this->network,
+            UtcTimestamp::parse('2026-12-13T21:30:00Z'),
+            UtcTimestamp::parse('2026-12-13T22:30:00Z'),
+            [],
+        );
+        $this->expectException(AuthenticationFailed::class);
+        $directory->load($this->grantAuthority->signRevocationSet($conflict));
+    }
+
+    public function testInvalidRevocationSnapshotDoesNotClearAcceptedKnowledge(): void
+    {
+        $directory = new Rs256GrantRevocationDirectory(self::$issuer);
+        $agg = $this->enrollAggregator();
+        $grant = $this->grantFor($agg);
+        $set = new CanonicalGrantRevocationSet(
+            $this->network,
+            $this->clock->now(),
+            UtcTimestamp::parse('2026-12-13T22:01:00Z'),
+            [new DelegatorGrantRevoke('dgr-1', $grant->grantId, $grant->subjectCredentialId, $this->clock->now())],
+        );
+        $directory->load($this->grantAuthority->signRevocationSet($set));
+        $forged = new SignedDocument(
+            $set->encode(),
+            (new Rs256Signer($grant->subjectPublicKeyId, self::$aggregatorNode->privateKey()))
+                ->sign($set->encode(), $grant->subjectPublicKeyId),
+            1,
+        );
+        try {
+            $directory->load($forged);
+            self::fail('Forged revocation snapshot was accepted.');
+        } catch (AuthenticationFailed) {
+        }
+        self::assertSame(GrantRevocationObservationKind::Effective, $directory->observe($grant, $this->clock->now())->kind);
+    }
+
+    public function testWrongNetworkRevocationSetIsUnverifiedAndRestartIsUnavailable(): void
+    {
+        $directory = new Rs256GrantRevocationDirectory(self::$issuer);
+        $agg = $this->enrollAggregator();
+        $grant = $this->grantFor($agg);
+        $other = new CanonicalGrantRevocationSet(
+            new NetworkId('othernet'),
+            $this->clock->now(),
+            UtcTimestamp::parse('2026-12-13T22:01:00Z'),
+            [],
+        );
+        $directory->load($this->grantAuthority->signRevocationSet($other));
+        self::assertSame(GrantRevocationObservationKind::Unverified, $directory->observe($grant, $this->clock->now())->kind);
+        $restarted = new Rs256GrantRevocationDirectory(self::$issuer);
+        self::assertSame(GrantRevocationObservationKind::Unavailable, $restarted->observe($grant, $this->clock->now())->kind);
+    }
+
+    public function testStaleLoadedRevocationSetFailsClosed(): void
+    {
+        $directory = new Rs256GrantRevocationDirectory(self::$issuer);
+        $agg = $this->enrollAggregator();
+        $set = new CanonicalGrantRevocationSet(
+            $this->network,
+            UtcTimestamp::parse('2026-12-13T21:00:00Z'),
+            UtcTimestamp::parse('2026-12-13T21:01:00Z'),
+            [],
+        );
+        $directory->load($this->grantAuthority->signRevocationSet($set));
+        self::assertSame(
+            GrantRevocationObservationKind::Stale,
+            $directory->observe($this->grantFor($agg), $this->clock->now())->kind,
+        );
     }
 
     public function testNonzeroDelegationDepthIsRejected(): void

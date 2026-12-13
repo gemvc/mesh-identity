@@ -44,6 +44,8 @@ Grant revocation is independent of membership revoke and of Mesh Sync `ChangeKin
 
 `Rs256GrantRevocationDirectory` starts as **unavailable**. An unsigned missing file is not verified absence. Load an issuer-signed `CanonicalGrantRevocationSet`. Empty `revokes` with a valid signature and future `fresh_until` is **absent**. Stale, unverified, unavailable, and effective fail closed.
 
+A failed load does not clear accepted knowledge. An older `observed_at` cannot replace a newer set. The same `observed_at` is accepted only for an identical payload. The directory is process-local: after restart it is unavailable until the operator loads the **latest** signed set. Do not load archive files on boot. A newer issuer-signed set that omits a previous revoke is treated as operator un-revoke, not as an older-set rollback.
+
 Membership revocation (`NetworkRevocationSource` not Active) also denies grant verification.
 
 | Event | Effect |

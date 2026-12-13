@@ -19,6 +19,10 @@ use Gemvc\Mesh\Identity\Jws\Rs256SignatureVerifier;
 /**
  * Grant revocation from an issuer-signed snapshot. Unsigned missing data stays unavailable.
  *
+ * A failed load does not clear accepted knowledge. An older `observed_at` cannot replace a newer set.
+ * The same `observed_at` is accepted only for an identical payload. This directory is process-local:
+ * a restart returns unavailable until the operator loads the latest signed set.
+ *
  * This source does not read Mesh Sync membership revoke records.
  */
 final class Rs256GrantRevocationDirectory implements GrantRevocationSource
@@ -37,14 +41,24 @@ final class Rs256GrantRevocationDirectory implements GrantRevocationSource
         try {
             (new Rs256SignatureVerifier())->verify($document, $this->issuer);
         } catch (MembershipRejected | AuthenticationFailed) {
-            $this->snapshot = null;
             throw new AuthenticationFailed('Grant revocation snapshot signature is not valid.');
         }
         if ($document->signature->keyId->value !== $this->issuer->keyId->value) {
-            $this->snapshot = null;
             throw new AuthenticationFailed('Grant revocation snapshot signature is not valid.');
         }
-        $this->snapshot = CanonicalGrantRevocationSet::decode($document->payloadJson);
+        $incoming = CanonicalGrantRevocationSet::decode($document->payloadJson);
+        if ($this->snapshot !== null) {
+            if ($incoming->observedAt->isBefore($this->snapshot->observedAt)) {
+                throw new AuthenticationFailed('Grant revocation snapshot would roll back accepted knowledge.');
+            }
+            if (
+                !$incoming->observedAt->isAfter($this->snapshot->observedAt)
+                && $incoming->encode() !== $this->snapshot->encode()
+            ) {
+                throw new AuthenticationFailed('Grant revocation snapshot conflicts with accepted knowledge.');
+            }
+        }
+        $this->snapshot = $incoming;
     }
 
     public function observe(DelegatorGrant $grant, UtcTimestamp $now): GrantRevocationObservation
